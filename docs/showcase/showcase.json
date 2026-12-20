@@ -1,0 +1,13 @@
+{
+  "items": [
+    {
+      "kind": "video",
+      "src": "hingepolish.mp4",
+      "poster": "hingepolish.jpg",
+      "title": "HingePolish gameplay showcase",
+      "caption": "Vanilla doors, trapdoors, and fence gates open and close with smooth hinge animations.",
+      "width": 960,
+      "height": 416
+    }
+  ]
+}
