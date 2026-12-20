@@ -1,0 +1,40 @@
+name: Publish HingePolish 1.0.2
+on:
+  push:
+    branches: [publish-hingepolish-1.0.2]
+    paths: [".github/workflows/publish-hingepolish-1.0.2.yml"]
+permissions:
+  contents: write
+concurrency:
+  group: hingepolish-release-1.0.2
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.repository == 'RealBatu20/HingePolish-L-Android'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify and publish the supplied release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if gh release view v1.0.2 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "A release already exists; refusing to replace it."
+            exit 1
+          fi
+          staging="$(mktemp -d)"
+          cd "$staging"
+          git init -q
+          git fetch -q --depth=1 "https://github.com/$GITHUB_REPOSITORY.git" "$GITHUB_SHA"
+          git checkout -q --detach FETCH_HEAD
+          sha256sum --check <<'CHECKSUMS'
+          b2faa943c01ef3e37cb2b132a9d32e2bde537976c58c428357284f82884a56b3  assets/HingePolish_1.0.2.levipack
+          b2faa943c01ef3e37cb2b132a9d32e2bde537976c58c428357284f82884a56b3  assets/HingePolish_1.0.2.mcmod
+          37668dbb74e6821057117bfe5b57dbe4450f0481b07dccbceecf56b4ee7ae1c9  assets/HingePolish_1.0.2_src.zip
+          a1def173522ee27189ef76ccfa0dda1d87d3192cae2ad40b561d811f8eab82f4  assets/libHingePolish_1.0.2_arm64.so
+          CHECKSUMS
+          gh release create v1.0.2 assets/HingePolish_1.0.2.mcmod assets/HingePolish_1.0.2.levipack assets/HingePolish_1.0.2_src.zip assets/libHingePolish_1.0.2_arm64.so \
+            --repo "$GITHUB_REPOSITORY" --target "191e3c41b07c8a72902ec356558d27779e632376" --title "HingePolish v1.0.2" \
+            --notes "Fence-gate leaves now stay aligned with the fixed posts throughout the swing. Doors, trapdoors, vanilla collision and redstone timing are unchanged. For Minecraft Bedrock 1.26.71.1 with LeviLauncher 1.7.8 on ARM64. Use the .levipack for manual import; the .mcmod is for LeviMC Resources."
